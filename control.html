@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Top Month valdymas</title>
+<style>
+:root{--bg:#0f1a12;--card:#1a2e1f;--accent:#7dffa3;--text:#e8f5e9;--muted:#a7d4b5}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--text);font:15px Segoe UI,system-ui,sans-serif}
+main{max-width:620px;margin:auto;background:var(--card);padding:22px;border-radius:16px;border:1px solid #2d4a35}
+h1{color:var(--accent);font-size:22px;margin:0 0 6px}p{color:var(--muted);margin:0 0 20px}
+h2{font-size:15px;color:var(--accent);margin:22px 0 10px}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}
+input{width:100%;padding:11px;border-radius:8px;border:1px solid #45634d;background:#101b13;color:white;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border:0;border-radius:9px;padding:12px 16px;background:var(--accent);color:#102015;font-weight:800;cursor:pointer;margin-top:18px}
+#status{margin-top:12px;color:var(--accent);min-height:20px}.small{font-size:12px;color:#a7d4b5;margin-top:14px}
+</style></head><body><main>
+<h1>🏆 TOP MONTH – VALDYMAS</h1><p>Keisk vardus ir sumas čia. LIVE Studio overlay atsinaujins automatiškai.</p>
+<label>Mėnesio bendra suma</label><input id="monthTotal" value="1028,60 €">
+<h2>Donatoriai</h2>
+<div id="donors"></div>
+<h2>Goal</h2>
+<div class="grid"><div><label>Goal pavadinimas</label><input id="goalTitle" value="Ant PC"></div><div><label>Dabartinė suma</label><input id="goalCurrent" type="number" value="1700"></div></div>
+<label>Tikslo suma</label><input id="goalTarget" type="number" value="1053">
+<button onclick="save()">IŠSAUGOTI PAKEITIMUS</button><div id="status"></div>
+<div class="small">Svarbu: prieš LIVE paleiskite start.bat ir palikite juodą serverio langą įjungtą.</div>
+</main>
+<script>
+const donors=document.getElementById('donors');
+for(let i=1;i<=10;i++){donors.insertAdjacentHTML('beforeend',`<div class="grid"><div><label>${i}. Vardas</label><input id="name${i}" placeholder="Donatoriaus vardas"></div><div><label>${i}. Suma (€)</label><input id="amount${i}" placeholder="0 €"></div></div>`)}
+async function load(){try{const d=await (await fetch('/api/data')).json();monthTotal.value=d.monthTotal||'';goalTitle.value=d.goalTitle||'';goalCurrent.value=d.goalCurrent??0;goalTarget.value=d.goalTarget??0;(d.donors||[]).forEach((x,i)=>{if(i<10){document.getElementById('name'+(i+1)).value=x.name||'';document.getElementById('amount'+(i+1)).value=x.amount||''}})}catch(e){status.textContent='Nepavyko prisijungti prie serverio.'}}
+async function save(){const d={monthTotal:monthTotal.value.trim(),donors:[],goalTitle:goalTitle.value.trim(),goalCurrent:Number(goalCurrent.value)||0,goalTarget:Number(goalTarget.value)||1};for(let i=1;i<=10;i++){const name=document.getElementById('name'+i).value.trim(),amount=document.getElementById('amount'+i).value.trim();if(name||amount)d.donors.push({name,amount})}try{const r=await fetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});if(!r.ok)throw Error();status.textContent='✓ Išsaugota! LIVE Studio atsinaujins automatiškai.'}catch(e){status.textContent='Klaida išsaugant. Patikrinkite, ar paleistas start.bat.'}}
+load();
+</script></body></html>

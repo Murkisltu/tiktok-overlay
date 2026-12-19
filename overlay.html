@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Month Top Overlay</title><style>
+:root{--accent:#7dffa3;--text:#e8f5e9;--muted:#a7d4b5;--progress:linear-gradient(90deg,#4ade80,#86efac)}
+*{box-sizing:border-box}body{margin:0;background:transparent;color:var(--text);font-family:Segoe UI,system-ui,sans-serif;padding:20px;text-shadow:0 2px 6px #000d}
+.container{width:360px}.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.title{font-size:13px;font-weight:800;letter-spacing:1.5px;color:var(--accent)}.total{font-size:22px;font-weight:900;color:var(--accent)}
+ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}.donor{display:flex;justify-content:flex-start;align-items:center;gap:10px;padding:2px 0}.name{font-size:17px;font-weight:900}.amount{font-size:17px;font-weight:800;color:var(--accent);white-space:nowrap}
+.goal{margin-top:16px}.goalhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.goaltitle{font-size:13px;font-weight:800;letter-spacing:1.2px;color:var(--accent)}.numbers{font-size:18px;font-weight:900}.numbers span{color:var(--accent)}.bar{height:12px;background:#0006;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:var(--progress);transition:width .5s;border-radius:99px}.percent{text-align:right;font-size:12px;color:var(--muted);margin-top:6px}
+</style></head><body><div class="container">
+<div class="header"><div class="title">MONTH TOP</div><div class="total" id="monthTotal"></div></div>
+<ul id="list"></ul><div class="goal"><div class="goalhead"><div class="goaltitle" id="goalTitle"></div><div class="numbers"><span id="current"></span>/<span id="target"></span>$</div></div><div class="bar"><div class="fill" id="fill"></div></div><div class="percent" id="percent"></div></div>
+</div><script>
+async function refresh(){try{const d=await(await fetch('/api/data?t='+Date.now(),{cache:'no-store'})).json();document.getElementById('monthTotal').textContent=d.monthTotal||'0 €';const l=document.getElementById('list');l.replaceChildren();(d.donors||[]).forEach(x=>{if(!x.name&&!x.amount)return;const li=document.createElement('li');li.className='donor';const n=document.createElement('span');n.className='name';n.textContent=x.name||'—';const a=document.createElement('span');a.className='amount';a.textContent=x.amount||'';li.append(n,a);l.append(li)});document.getElementById('goalTitle').textContent=d.goalTitle||'GOAL';document.getElementById('current').textContent=d.goalCurrent??0;document.getElementById('target').textContent=d.goalTarget??0;const p=d.goalTarget>0?Math.min(100,Math.round((d.goalCurrent/d.goalTarget)*100)):0;document.getElementById('fill').style.width=p+'%';document.getElementById('percent').textContent=p+'%'}catch(e){}}
+refresh();setInterval(refresh,1000);
+</script></body></html>
