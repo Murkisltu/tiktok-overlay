@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
-import json
+import json 
+import os
 
 ROOT = Path(__file__).resolve().parent
 DATA_FILE = ROOT / "data.json"
@@ -55,10 +56,10 @@ class Handler(BaseHTTPRequestHandler):
         print(fmt % args)
 
 if __name__ == "__main__":
-    print("\\nTOP MONTH paleistas!")
-    print("Valdymas Chrome: http://127.0.0.1:8765/")
-    print("TikTok LIVE Studio overlay: http://127.0.0.1:8765/overlay")
-    print("Palik si langa atidaryta transliacijos metu. Sustabdymas: Ctrl+C\\n")
- port = int(os.environ.get("PORT", 8765))
-ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()
+    import os
+    port = int(os.environ.get("PORT", 8765))
+    print("\nTOP MONTH paleistas!")
+    print(f"Portas: {port}")
+    ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()
+
 
